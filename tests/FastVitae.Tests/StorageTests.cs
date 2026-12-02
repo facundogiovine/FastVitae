@@ -224,6 +224,31 @@ public class ApplicationStoreTests : IDisposable
     }
 
     [Fact]
+    public void Update_ChangesOnlyThatRow()
+    {
+        applications.Add(Profile, Noir(), SourcePdf("v1"));
+        applications.Add(Profile, Noir(), SourcePdf("v2"));
+        var first = applications.List(Profile).First();
+        var changed = applications.List(Profile).First();
+        changed.Company = "Nuar";
+        changed.SalaryMin = 4000;
+        changed.SalaryMax = null;
+        changed.Currency = "EUR";
+        changed.Link = "example.com/job";
+
+        applications.Update(Profile, first, changed);
+
+        var rows = applications.List(Profile);
+        var edited = Assert.Single(rows, r => r.Company == "Nuar");
+        Assert.Equal(4000, edited.SalaryMin);
+        Assert.Null(edited.SalaryMax);
+        Assert.Equal("EUR", edited.Currency);
+        Assert.Equal("example.com/job", edited.Link);
+        Assert.Equal(first.CvPath, edited.CvPath);
+        Assert.Single(rows, r => r.Company == "Noir Company");
+    }
+
+    [Fact]
     public void SalaryText_RangeAndCurrency()
     {
         Assert.Equal("2,000 - 2,500 USD", Noir().SalaryTextIn(System.Globalization.CultureInfo.InvariantCulture));

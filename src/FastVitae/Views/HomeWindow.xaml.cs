@@ -308,6 +308,25 @@ public partial class HomeWindow : Window
         RefreshApplications();
     }
 
+    // Pencil on the clicked row
+    private void EditApplication_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not JobApplication application)
+            return;
+        var dialog = new NewApplicationWindow(store, profile, application) { Owner = this };
+        if (dialog.ShowDialog() != true)
+            return;
+        try
+        {
+            new ApplicationStore(store).Update(profile, application, dialog.Application!);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, Text.Get("The application could not be saved. If the Excel file is open, close it and try again.") + "\n\n" + ex.Message, "Fast Vitae");
+        }
+        RefreshApplications();
+    }
+
     // Job post in the browser
     private void OpenLink_Click(object sender, RoutedEventArgs e)
     {

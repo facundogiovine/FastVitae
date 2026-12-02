@@ -289,6 +289,7 @@ public static class Text
         ["CV language"] = ("Idioma del CV", "Idioma do CV"),
         ["This is an example"] = ("Esto es un ejemplo", "Isto é um exemplo"),
         ["New application"] = ("Nueva postulación", "Nova candidatura"),
+        ["Edit application"] = ("Editar postulación", "Editar candidatura"),
         ["Company you are applying to:"] = ("Empresa a la que postulas:", "Empresa à qual você se candidata:"),
         ["Expected Salary"] = ("Salario esperado", "Salário esperado"),
         ["Link"] = ("Enlace", "Link"),

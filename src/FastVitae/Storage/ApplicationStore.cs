@@ -202,6 +202,25 @@ public class ApplicationStore
         book.Save();
     }
 
+    // Company, salary, currency and link
+    public void Update(string profile, JobApplication original, JobApplication changed)
+    {
+        string path = FilePath(profile);
+        using var book = new XLWorkbook(path);
+        var sheet = book.Worksheets.First();
+        var row = FindRow(sheet, original);
+        if (row == null)
+            throw new IOException("That application is no longer in the Excel file.");
+
+        AddHeaders(sheet);
+        row.Cell(CompanyColumn).Value = changed.Company;
+        row.Cell(SalaryMinColumn).Value = changed.SalaryMin is decimal min ? min : Blank.Value;
+        row.Cell(SalaryMaxColumn).Value = changed.SalaryMax is decimal max ? max : Blank.Value;
+        row.Cell(CurrencyColumn).Value = changed.Currency;
+        row.Cell(LinkColumn).Value = changed.Link;
+        book.Save();
+    }
+
     // Move old Field files in
     private void MergeOldFiles(string profile)
     {
