@@ -24,6 +24,15 @@ public class Currency
         this.searchNames = searchNames;
     }
 
+    // Left out of the list
+    private static readonly HashSet<string> AfricanIsos = new()
+    {
+        "DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD", "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER",
+        "SZ", "ET", "GA", "GM", "GH", "GN", "GW", "KE", "LS", "LR", "LY", "MG", "MW", "ML", "MR", "MU", "MA", "MZ",
+        "NA", "NE", "NG", "RW", "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ", "TG", "TN", "UG", "ZM", "ZW",
+        "RE", "YT", "SH", "EH"
+    };
+
     // Pinned first, then by country
     public static readonly List<Currency> All = Build();
 
@@ -36,10 +45,14 @@ public class Currency
     {
         text = text.Trim();
         return text == ""
-            || currency.Code.Contains(text, StringComparison.OrdinalIgnoreCase)
-            || currency.Name.Contains(text, StringComparison.OrdinalIgnoreCase)
-            || currency.searchNames.Any(name => name.Contains(text, StringComparison.OrdinalIgnoreCase));
+            || StartsWord(currency.Code, text)
+            || StartsWord(currency.Name, text)
+            || currency.searchNames.Any(name => StartsWord(name, text));
     }
+
+    // Text begins one of the words
+    private static bool StartsWord(string name, string text) =>
+        (" " + name).Contains(" " + text, StringComparison.OrdinalIgnoreCase);
 
     private static List<Currency> Build()
     {
@@ -47,6 +60,8 @@ public class Currency
         var byCountry = new List<(Country Country, RegionInfo Region)>();
         foreach (var country in Country.All)
         {
+            if (AfricanIsos.Contains(country.Iso))
+                continue;
             try
             {
                 byCountry.Add((country, new RegionInfo(country.Iso)));
@@ -60,8 +75,16 @@ public class Currency
         var euroCountries = byCountry.Where(c => c.Region.ISOCurrencySymbol == "EUR").Select(c => c.Country.Name).ToList();
         var euro = new Currency("EUR", "€", "Euro", "EU", "European Union", euroCountries.Prepend("European Union").ToList());
 
+        // Other names people type
+        var otherNames = new Dictionary<string, string[]>
+        {
+            ["US"] = new[] { "America", "USA", "United States of America" },
+            ["GB"] = new[] { "UK", "Britain" }
+        };
+
         Currency FromCountry(Country country, RegionInfo region) =>
-            new(region.ISOCurrencySymbol, region.CurrencySymbol, region.CurrencyEnglishName, country.Iso, country.Name, new List<string> { country.Name });
+            new(region.ISOCurrencySymbol, region.CurrencySymbol, region.CurrencyEnglishName, country.Iso, country.Name,
+                otherNames.GetValueOrDefault(country.Iso, Array.Empty<string>()).Prepend(country.Name).ToList());
 
         string[] pinnedIsos = { "US", "GB", "CA", "AU" };
         var pinned = pinnedIsos.Select(iso => byCountry.First(c => c.Country.Iso == iso)).Select(c => FromCountry(c.Country, c.Region)).ToList();

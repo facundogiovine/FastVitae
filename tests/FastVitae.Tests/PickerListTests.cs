@@ -46,6 +46,45 @@ public class CurrencyTests
 
     [Fact]
     public void Germany_FindsEuro() => Assert.True(Currency.Matches(Currency.Find("EUR")!, "germ"));
+
+    [Theory]
+    [InlineData("america")]
+    [InlineData("USA")]
+    [InlineData("united states of")]
+    public void America_FindsUnitedStates(string text) =>
+        Assert.True(Currency.Matches(Currency.All.Single(c => c.Iso == "US"), text));
+
+    [Theory]
+    [InlineData("uk")]
+    [InlineData("britain")]
+    public void Britain_FindsPound(string text) =>
+        Assert.True(Currency.Matches(Currency.All.Single(c => c.Iso == "GB"), text));
+
+    [Fact]
+    public void NoAfricanCountries()
+    {
+        Assert.DoesNotContain(Currency.All, c => c.Iso is "NG" or "ZA" or "EG" or "KE" or "MA" or "SN");
+        Assert.DoesNotContain(Currency.All, c => c.Code is "NGN" or "ZAR" or "EGP" or "XOF" or "XAF");
+        Assert.False(Currency.Matches(Currency.Find("EUR")!, "reunion"));
+    }
+
+    // Only from a word's start
+    [Fact]
+    public void Us_OnlyFindsUsDollars()
+    {
+        var found = Currency.All.Where(c => Currency.Matches(c, "us")).Select(c => c.Code).Distinct().ToList();
+        Assert.Equal(new[] { "USD" }, found);
+    }
+
+    [Fact]
+    public void WordStart_StillMatches()
+    {
+        var us = Currency.Find("USD")!;
+        Assert.True(Currency.Matches(us, "dollar"));
+        Assert.True(Currency.Matches(us, "united st"));
+        Assert.True(Currency.Matches(us, "US Dol"));
+        Assert.False(Currency.Matches(us, "ollar"));
+    }
 }
 
 public class CountryOrderTests
