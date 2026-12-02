@@ -51,6 +51,12 @@ public static class Search
 
         combo.PreviewTextInput += (s, args) =>
         {
+            // Skip Delete and similar
+            if (args.Text.Any(char.IsControl))
+            {
+                args.Handled = true;
+                return;
+            }
             combo.IsDropDownOpen = true;
             Filter(combo, (string)combo.GetValue(TypedProperty) + args.Text);
             args.Handled = true;
